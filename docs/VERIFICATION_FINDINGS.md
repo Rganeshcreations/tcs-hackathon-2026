@@ -2,7 +2,10 @@
 
 **Date:** 2026-12-14
 **Branch:** `part-1/operations-web-ui`
+**Tested checkout:** `6a233ac` (the remote branch advanced after these checks)
 **Purpose:** Record the actual local verification results and follow-up work for the Part 1 UI branch.
+
+This report is a verification snapshot for the tested checkout above. Re-check the current branch before treating the integration notes or warnings as unresolved.
 
 ## What Was Verified
 

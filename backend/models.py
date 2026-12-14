@@ -19,6 +19,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.database import Base
 
 
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class Customer(Base):
     __tablename__ = "customers"
 
@@ -38,7 +42,7 @@ class Session(Base):
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), nullable=False)
     first_event_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_event_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     customer: Mapped["Customer"] = relationship(back_populates="sessions")
     events: Mapped[list["JourneyEvent"]] = relationship(back_populates="session")
@@ -62,7 +66,7 @@ class JourneyEvent(Base):
     order_status: Mapped[str | None] = mapped_column(String(64), nullable=True)
     feedback_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     raw_payload: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     session: Mapped["Session"] = relationship(back_populates="events")
 
@@ -82,7 +86,7 @@ class FrictionFinding(Base):
     evidence_signature: Mapped[str] = mapped_column(String(255), nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
     confidence_or_limitations: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     session: Mapped["Session"] = relationship(back_populates="findings")
     recommendations: Mapped[list["RecoveryRecommendation"]] = relationship(back_populates="finding")
@@ -99,10 +103,10 @@ class RecoveryRecommendation(Base):
     )
     action: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="proposed", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow,
+        default=utc_now,
         onupdate=utc_now,
     )
 

@@ -79,7 +79,9 @@ function App() {
     }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    if (!showHome) loadData();
+  }, [loadData, showHome]);
 
   const showNotice = (message) => {
     setNotice(message);

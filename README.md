@@ -71,15 +71,33 @@ From repository root:
 python -m pytest -q
 ```
 
+The database and API tests connect to MySQL. Run the full suite only after approving a local MySQL connection and configuring `.env`. Database-independent checks can be run without connecting:
+
+```powershell
+python -m pytest -q tests/test_pipeline.py tests/test_frictions.py tests/test_utc_timestamps.py tests/test_api_schema.py
+```
+
 From `frontend/web`:
 
 ```powershell
+npm install
 npm run build
 ```
+
+## Current verification status
+
+- Python dependencies installed successfully.
+- Python compilation passed.
+- The database-independent test selection passed: 10 tests.
+- The complete pytest suite was not run in this verification pass because it includes tests that connect to MySQL; database connection was not approved.
+- Vite production build passed. It currently emits a large-chunk warning (610.31 kB minified JavaScript, 171.63 kB gzip).
+- Browser checks verified the TATA Aura homepage, reduced-motion behavior, responsive widths, empty states, charts, and mocked UI flows. API data was mocked for these UI checks; they do not prove MySQL persistence.
 
 ## Important limitations
 
 - The current API is a local hackathon development service. It has no authentication or role-based authorization. Do not expose it publicly or use real sensitive customer data until Part 3.
+- CORS is restricted to local Vite origins but is not authentication or authorization. API mutation routes remain callable without credentials.
+- There is no Alembic migration history. `Base.metadata.create_all()` only creates missing tables and does not migrate existing schemas.
 - Customer IDs must be pseudonymous. Do not upload payment card data, credentials, or direct personal identifiers.
 - Detection is rule-based and evidence-led; it is not a trained predictive model and does not prove why a customer abandoned a journey.
 - Order and payment pages show event records inferred from the supplied event stream; they are not a full order-management or payment gateway integration.

@@ -2,16 +2,16 @@
 
 ## Current milestone
 
-**TATA Aura experience and dashboard visualization update committed; full local verification and production-readiness work remain open.**
+**TATA Aura frontend and backend source are implemented; database-backed verification and production readiness remain open.**
 
-Project branch: `part-1/operations-web-ui`.
+Project branch: `part-1/operations-web-ui`. Latest pulled commit at verification start: `80b0a9e`.
 
 ## Delivery status
 
 | Part | Scope | Status |
 |---|---|---|
-| 1. Website foundation | Responsive React operations portal and initial navigation/dashboard/queue | Implemented; owner reports npm install/build and Vite HTTP 200 passed |
-| 2. Live integration | React ↔ FastAPI ↔ MySQL, dashboard aggregates, customers, order/payment event views, persisted findings and recovery status, CSV import | Source implementation committed; local end-to-end verification pending |
+| 1. Website foundation | Responsive React portal and TATA Aura concept homepage | Implemented; npm build and browser checks passed. Bundle-size warning remains. |
+| 2. Live integration | React ↔ FastAPI ↔ MySQL, dashboard aggregates, customer/order/payment views, persisted findings/status, CSV import | Source implementation present. UI behavior was exercised with mocked API responses; real API/MySQL integration is not verified in this pass. |
 | 3. Production readiness | Authentication/roles, audit history, security hardening, comprehensive tests, deployment and demo rehearsal | Partially open; CI workflow added, lifespan and UTC defaults improved; authentication, audit trail, migrations and deployment remain outstanding |
 
 ## Part 2 implementation
@@ -60,25 +60,28 @@ Project branch: `part-1/operations-web-ui`.
 - Updated the React portal branding and added a journey progression area chart, case status donut chart and friction-category horizontal bar chart. All chart series derive from API data.
 - Updated page metadata and ignored `node_modules/` and Vite `dist/` outputs.
 - Replaced deprecated FastAPI startup event with lifespan initialization.
-- Replaced `datetime.utcnow()` defaults with a timezone-aware UTC clock normalized for MySQL DateTime columns.
+- Completed UTC-naive default handling for MySQL `DATETIME` columns; added a DB-independent test covering model defaults.
+- Bounded API list pagination (`limit` 1–250 and `offset` >= 0).
+- Deferred dashboard API loading until the user enters the workspace, avoiding unnecessary background API requests on the landing page.
 - Added GitHub Actions CI with a MySQL service, backend tests and frontend production build. Workflow result still needs to be observed after GitHub runs it.
 
 ## Verification status
 
-- Part 1 local checks were reported by the project owner: npm install passed, npm run build passed, Vite dev server running, HTTP 200.
-- Part 2 files have been written and fetched through GitHub connector.
-- **Not yet verified in the owner's environment:** Python dependency installation after adding python-multipart, FastAPI/MySQL health, sample persistence, CSV upload, API status updates, React browser network requests, and a new frontend production build.
-- Existing tests include a MySQL-backed health/sample endpoint check; GET /analyze/sample compatibility is preserved.
-- No claim of Part 2 runtime completion until the local checks pass.
+- `python -m pip install -r requirements.txt`: passed (dependencies already installed).
+- `python -m compileall -q app.py backend frontend src tests`: passed.
+- DB-independent pytest selection (`tests/test_pipeline.py`, `tests/test_frictions.py`, `tests/test_utc_timestamps.py`, `tests/test_api_schema.py`): **10 passed**.
+- `npm install` in `frontend/web/`: passed; npm reported 0 vulnerabilities.
+- `npm run build` in `frontend/web/`: passed; Vite reports a 610.31 kB minified JavaScript chunk (171.63 kB gzip), above its 500 kB advisory threshold.
+- Browser verification: homepage brand/rendering, 3D CSS animation, reduced-motion preference, desktop/tablet/mobile widths, dashboard charts, empty state, customer/orders/payment views and mocked sample/status interactions were exercised. No browser console/page errors were observed in the successful mocked flow.
+- All API data in browser workflow checks was mocked. They do not prove backend integration or persistence.
+- **Not run:** full `python -m pytest -q`, backend startup, API calls, or MySQL health/CRUD/persistence. Tests and backend lifespan connect to MySQL; the owner explicitly requires approval before any such connection.
+- No migration history is present. `Base.metadata.create_all()` is not a schema migration mechanism.
 
 ## Next verification sequence
 
-1. Run `python -m pip install -r requirements.txt`.
-2. Run `python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000`.
-3. In another terminal, run `Invoke-RestMethod http://127.0.0.1:8000/health`.
-4. Run `python -m pytest -q` from repository root.
-5. In frontend terminal, run `npm run build`, then `npm run dev`.
-6. Open the UI, click **Load sample data**, and verify dashboard/customer/case records appear.
-7. Change one case to In progress then Resolved; refresh and verify the state remains.
-8. Test CSV import using the documented event schema.
-9. After these checks, close Part 2 and begin Part 3.
+1. Obtain explicit owner approval for the local MySQL connection and test-data writes.
+2. With approval, run the database/API tests and verify sample ingestion, upload, CRUD, and persisted case status.
+3. Decide and review an Alembic baseline/migration plan before applying schema changes to an existing database.
+4. Add authentication and authorization before any non-local deployment.
+5. Address the Vite bundle-size warning and add automated browser tests.
+6. Observe the GitHub Actions CI result for the latest branch revision.

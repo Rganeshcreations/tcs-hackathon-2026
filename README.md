@@ -32,6 +32,35 @@ streamlit run app.py
 
 The dashboard opens with `data/sample_events.csv`. Use the sidebar to upload another CSV.
 
+## MySQL setup
+
+1. Start MySQL 8 on `localhost:3306`.
+2. Copy `.env.example` to `.env`.
+3. Set the local MySQL credentials in `.env`. Never commit `.env`.
+4. Initialize only missing database objects:
+
+```bash
+python -m backend.init_db
+```
+
+The initializer creates `customer_journey_db` and the missing tables but does not drop or overwrite existing records.
+
+## Run the application
+
+Start the FastAPI backend:
+
+```bash
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the Streamlit frontend:
+
+```bash
+streamlit run app.py
+```
+
+The frontend uses the backend API for sample and uploaded data. If MySQL or the backend is unavailable, it displays an error and uses local CSV analysis only as a clearly labelled fallback.
+
 ## CSV contract
 
 Required columns:

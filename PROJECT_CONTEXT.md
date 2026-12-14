@@ -47,6 +47,8 @@ Replace these role labels with actual member names when known.
 
 Use a single integrated application rather than microservices because the event duration is three hours. The core demo must run without external API credentials.
 
+The implementation uses a FastAPI backend for CSV analysis and MySQL persistence, plus a Streamlit frontend for the dashboard. SQLAlchemy and PyMySQL connect to the local `customer_journey_db`; credentials are loaded from an ignored local `.env`. The frontend preserves local sample and upload workflows and reports backend/database failures clearly.
+
 ## 5. Engineering and evidence rules
 
 1. Inspect the repository and preserve user changes before editing.

@@ -7,6 +7,12 @@ RECOVERY_ACTIONS = {
     "Cart abandonment": (
         "Show the saved cart and clarify delivery cost, delivery estimate, and return policy before checkout."
     ),
+    "Delivery delay or uncertainty": (
+        "Provide an accurate shipment status, revised estimate, and an approved escalation channel."
+    ),
+    "Negative feedback or support concern": (
+        "Route the concern to the approved support workflow and acknowledge it with a clear next step."
+    ),
 }
 
 

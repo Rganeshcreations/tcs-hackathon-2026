@@ -71,6 +71,12 @@ def _run_analysis(source, label: str, db: Session) -> dict:
         raise HTTPException(status_code=500, detail="Analysis could not be stored. Check server logs.") from exc
 
 
+@app.get("/analyze/sample")
+def preview_sample(db: Session = Depends(get_db)) -> dict:
+    """Backward-compatible preview endpoint used by the original API smoke test."""
+    return analyze_source(SAMPLE_PATH) | {"source": "Synthetic sample dataset"}
+
+
 @app.post("/analyze/sample")
 def analyze_sample(db: Session = Depends(get_db)) -> dict:
     return _run_analysis(SAMPLE_PATH, "Synthetic sample dataset", db)

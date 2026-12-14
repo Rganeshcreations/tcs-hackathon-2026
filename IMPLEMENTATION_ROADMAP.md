@@ -1,76 +1,71 @@
-# Implementation Roadmap — Northstar Commerce
+# Implementation Roadmap — TATA Stores
 
-The application will be delivered in three parts. Each part has a clear boundary and acceptance criteria. The React website is the product interface; FastAPI and MySQL provide application services and persistence.
+The application is delivered in three parts with clear boundaries and acceptance criteria. React is the user interface; FastAPI owns application APIs; MySQL owns persistence.
 
 ## Part 1 — Product website foundation
 
-**Goal:** Establish the look, navigation and primary user experience of a conventional commerce operations platform.
+**Goal:** Build a conventional, responsive commerce operations website.
 
 Scope:
-- Responsive application shell with store switcher, sidebar navigation, profile and notification area.
-- Overview page with store KPIs, traffic/order trend, journey progression and latest customer issues.
-- Friction queue with search, priority filter and case status interaction.
-- Navigation structure for customer directory, orders/delivery, payments, reports and settings.
-- Consistent typography, spacing, color tokens, tables, status indicators and responsive behavior.
+- Responsive application shell, TATA Stores identity, store switcher, navigation and profile.
+- Overview layout, business metric cards, journey progression and latest issues.
+- Friction queue, filters and page structures for customers, orders, payments, reports and settings.
+- Responsive desktop and mobile styles.
 
-Acceptance:
-- React app starts locally through Vite.
-- Production build completes without errors.
-- Desktop and mobile layouts render without overflow.
-- Demo values are clearly identified as illustrative.
-- No action falsely claims to persist to the backend.
+Acceptance: Vite development server starts; production build succeeds; illustrative data is labelled; no UI action pretends to persist.
 
-**Current result:** UI source files have been added on this branch. npm build and browser verification remain outstanding.
+**Status:** Implemented. Project owner reports `npm install`, `npm run build` and Vite HTTP 200 passed.
 
 ## Part 2 — Live backend and database integration
 
-**Goal:** Replace static frontend demo data with real API responses and persistent workflows.
+**Goal:** Replace static UI figures and case records with API responses and persistent workflows.
 
-Scope:
-- Define stable request/response schemas and API error contracts.
-- Add frontend API client, loading/empty/error states and environment-based API URL.
-- Connect overview metrics and journey chart to backend aggregation endpoints.
-- Connect customer directory, order/delivery and payment views to validated backend endpoints/data.
-- Connect friction queue to persisted findings and evidence.
-- Add case detail view and controlled status/recovery workflow with database persistence.
-- Add pagination, sorting, date filters and server-side search where appropriate.
-- Keep synthetic/demo data visibly separated from real imported data.
+Implemented scope:
+- FastAPI CORS limited to local Vite origins.
+- Dashboard summary and distinct-session journey stage aggregation.
+- Persisted friction finding list with search, priority/status filters and pagination.
+- Recovery recommendation status update persisted in MySQL.
+- Customer directory based on pseudonymous IDs.
+- Order and payment event views derived from recorded journey events.
+- Sample event ingestion and CSV upload (10 MB limit), validation, analysis and persistence.
+- React API client with loading, empty, error and retry states.
+- Dashboard, queue, customer, order and payment views consume API responses.
+- CSV export of the loaded case list.
+- Existing GET sample preview preserved; POST sample route persists sample data.
+- Database creation now respects configured `MYSQL_DATABASE` and validates its identifier.
 
 Acceptance:
-- UI uses API responses rather than hard-coded production-looking values.
-- A test upload/import can be traced from validation to findings and persisted records.
-- Refreshing the browser preserves database-backed case state.
-- API failures are visible and recoverable; no silent fake success.
-- Tests cover API contracts, persistence and key user flows.
+- Backend health reports database connected.
+- Dashboard values match database aggregates.
+- Sample or CSV events appear in customers, journey metrics and friction queue.
+- Case status changes survive page refresh.
+- API errors are shown instead of silently fabricating success.
+- Frontend build and backend tests pass.
+
+**Status:** Source implementation committed on this branch. Local backend/API/browser end-to-end verification remains pending.
 
 ## Part 3 — Production readiness and delivery
 
-**Goal:** Make the application safe, testable, supportable and demo/deployment ready.
+**Goal:** Make the application safe, testable and deployable.
 
 Scope:
 - Authentication and role-based authorization.
-- Protect customer and operational data; validate all inputs and enforce upload limits.
-- Remove unsafe unauthenticated mutation routes or protect them with permissions.
-- Add audit history for operational actions and timestamps/actor identity.
-- Add structured logging, request IDs, health/readiness checks and consistent error handling.
-- Add frontend component/integration tests and backend/database tests.
-- Add deployment configuration, environment documentation, database migration strategy and backup guidance.
-- Accessibility, responsive QA, performance checks and final demo script.
+- Protect customer and operational data; remove/protect mutation routes.
+- Audit history for status changes and actor identity.
+- Stronger validation, upload quotas, request limits and safe error handling.
+- Database migration strategy and schema versioning.
+- Automated backend, database and frontend tests.
+- Structured logs, readiness checks, deployment configuration and backup guidance.
+- Accessibility, responsive QA, performance checks and final demo rehearsal.
 
-Acceptance:
-- No secrets in source control.
-- Protected routes enforce roles and permissions.
-- Automated test suite passes in a clean environment.
-- Build/deployment steps are reproducible.
-- Demo clearly distinguishes measured data, imported data and synthetic examples.
-- Known limitations and operational risks are documented.
+**Status:** Not started.
 
 ## Engineering rules
 
-- Frontend and backend remain separate top-level concerns.
-- The frontend must not connect directly to MySQL; all data access goes through the backend API.
-- Never put credentials in frontend code or commit `.env`.
-- Do not expose customer records or mutation endpoints publicly without authentication and authorization.
-- Do not label heuristic signals as trained ML predictions or imply causal certainty.
-- Never claim a user action succeeded unless the backend confirms it.
-- Keep the application usable with documented synthetic demo data when no external store integration is configured.
+- Keep frontend and backend separate.
+- Frontend calls FastAPI; only backend connects to MySQL.
+- Never put database credentials in frontend configuration or commit `.env`.
+- Do not expose unauthenticated APIs publicly.
+- Use pseudonymous customer identifiers and synthetic demo data where appropriate.
+- Distinguish observed evidence from inferred causes; do not claim causal proof or trained ML predictions without validation.
+- Do not claim an operational change succeeded until the API confirms persistence.

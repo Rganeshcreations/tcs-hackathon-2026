@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+import re
 from urllib.parse import quote_plus
 
 from sqlalchemy import create_engine, text
@@ -13,19 +14,23 @@ class Base(DeclarativeBase):
 
 def create_database_if_missing() -> None:
     settings = get_settings()
+    if not re.fullmatch(r"[A-Za-z0-9_]+", settings.mysql_database):
+        raise ValueError("MYSQL_DATABASE may contain only letters, numbers, and underscores.")
     password = quote_plus(settings.mysql_password)
     server_url = (
         f"mysql+pymysql://{quote_plus(settings.mysql_user)}:{password}"
         f"@{settings.mysql_host}:{settings.mysql_port}/"
         "?charset=utf8mb4"
     )
-    engine = create_engine(server_url, pool_pre_ping=True)
-    with engine.begin() as connection:
-        connection.execute(text(
-            "CREATE DATABASE IF NOT EXISTS `customer_journey_db` "
-            "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        ))
-    engine.dispose()
+    server_engine = create_engine(server_url, pool_pre_ping=True)
+    try:
+        with server_engine.begin() as connection:
+            connection.execute(text(
+                f"CREATE DATABASE IF NOT EXISTS `{settings.mysql_database}` "
+                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            ))
+    finally:
+        server_engine.dispose()
 
 
 def get_engine():

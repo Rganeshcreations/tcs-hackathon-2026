@@ -18,3 +18,5 @@
 .case-action{height:28px;border:1px solid #e1e6ed;border-radius:6px;background:#fff;color:#526177;padding:0 7px;font-size:9px}
 .button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){.journey-data-row{grid-template-columns:105px minmax(45px,1fr) 45px;gap:8px}.journey-data-row span{font-size:9px}.action-cell{min-width:190px}}
+
+.status-in-progress{color:#5279b6}.status-dismissed{color:#929baa}

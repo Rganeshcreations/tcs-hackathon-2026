@@ -1,6 +1,6 @@
 # Backend API
 
-FastAPI service for the TATA Stores commerce operations portal.
+FastAPI service for the TATA Aura retail experience and commerce operations portal.
 
 ## Start
 
@@ -25,4 +25,4 @@ API docs: http://127.0.0.1:8000/docs
 - `POST /analyze/sample` — process and persist the labelled synthetic sample.
 - `POST /analyze/upload` — validate, analyze and persist a CSV upload (10 MB limit).
 
-The UI is allowed only from the local Vite origins on port 5173. These endpoints are for local hackathon development; authentication and role authorization are Part 3 requirements. Do not expose this service to a public network with real customer data.
+The UI is allowed only from the local Vite origins on port 5173. FastAPI database initialization uses the application lifespan. Timestamp defaults use UTC. These endpoints remain unauthenticated in this branch; keep the service bound to localhost and do not expose it publicly with real customer data. Authentication, role authorization, audit history and versioned migrations remain required before production. Do not expose this service to a public network with real customer data.

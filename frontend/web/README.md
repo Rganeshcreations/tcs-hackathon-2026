@@ -1,29 +1,36 @@
-# Commerce Operations Web UI — Part 1
+# TATA Stores — Commerce Operations Portal
 
-This is the customer-facing operations portal foundation for the project. It is intentionally presented as a conventional commerce operations product rather than an AI-branded demo.
-
-## Stack
-- React 18
-- Vite
-- Recharts
-- Lucide icons
+React/Vite frontend for the TATA Stores commerce operations application.
 
 ## Run locally
-From this directory:
 
-```bash
+Start the FastAPI and MySQL backend from the repository root:
+
+```powershell
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Then, in this directory:
+
+```powershell
 npm install
 npm run dev
 ```
 
 Open http://127.0.0.1:5173.
 
-## Part 1 scope
-- Responsive application shell, store switcher, navigation and profile area.
-- Operations overview with performance cards, trend chart, journey progression and recent issues.
-- Friction queue with search, priority filter and local resolve interaction.
-- Structured placeholders for customer directory, orders, payments, reports and settings.
-- Clearly labelled illustrative demo figures.
+## API configuration
 
-## Data boundary
-All figures and customer records in this phase are static demo data. The resolve action changes only browser state. No API or MySQL records are read or modified in Part 1. Backend integration is reserved for Part 2.
+Copy `.env.example` to `.env.local` if the API is not at the default local address, then set `VITE_API_BASE_URL`. Vite environment variables are public browser configuration; never put database passwords or private tokens in them.
+
+## Connected functionality
+
+- Live dashboard metrics and journey progression.
+- Persisted friction queue with search and priority filters.
+- Case workflow status updates persisted through FastAPI to MySQL.
+- Customer directory, recorded purchase events and payment events.
+- Import CSV event data or load the labelled synthetic sample.
+- CSV export of the currently loaded case list.
+- Loading, API error, empty-data and retry states.
+
+All customer identifiers in the current schema are external/pseudonymous IDs. This application is still a local hackathon build; authentication and role controls are required before public deployment.

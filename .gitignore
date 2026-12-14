@@ -5,3 +5,8 @@ __pycache__/
 venv/
 .env
 .DS_Store
+
+# Frontend dependencies and build output
+node_modules/
+frontend/web/node_modules/
+frontend/web/dist/

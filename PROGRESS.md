@@ -1,8 +1,8 @@
-# Project Progress — TATA Stores
+# Project Progress — TATA Aura
 
 ## Current milestone
 
-**Part 2 — API and database integration implemented in source; local end-to-end verification pending.**
+**TATA Aura experience and dashboard visualization update committed; full local verification and production-readiness work remain open.**
 
 Project branch: `part-1/operations-web-ui`.
 
@@ -12,7 +12,7 @@ Project branch: `part-1/operations-web-ui`.
 |---|---|---|
 | 1. Website foundation | Responsive React operations portal and initial navigation/dashboard/queue | Implemented; owner reports npm install/build and Vite HTTP 200 passed |
 | 2. Live integration | React ↔ FastAPI ↔ MySQL, dashboard aggregates, customers, order/payment event views, persisted findings and recovery status, CSV import | Source implementation committed; local end-to-end verification pending |
-| 3. Production readiness | Authentication/roles, audit history, security hardening, comprehensive tests, deployment and demo rehearsal | Not started |
+| 3. Production readiness | Authentication/roles, audit history, security hardening, comprehensive tests, deployment and demo rehearsal | Partially open; CI workflow added, lifespan and UTC defaults improved; authentication, audit trail, migrations and deployment remain outstanding |
 
 ## Part 2 implementation
 
@@ -53,6 +53,15 @@ Project branch: `part-1/operations-web-ui`.
 - Friction detection remains transparent rules, not an ML model.
 - API is unauthenticated. Keep bound to localhost; authentication and role authorization are required in Part 3.
 - Do not upload payment card data, credentials, or direct personal identifiers.
+
+## Latest design and engineering updates
+
+- Added `frontend/web/src/StorefrontHome.jsx` with TATA Aura storytelling homepage, animated 3D CSS retail object, floating glass cards, orbit rings, responsive sections and reduced-motion support.
+- Updated the React portal branding and added a journey progression area chart, case status donut chart and friction-category horizontal bar chart. All chart series derive from API data.
+- Updated page metadata and ignored `node_modules/` and Vite `dist/` outputs.
+- Replaced deprecated FastAPI startup event with lifespan initialization.
+- Replaced `datetime.utcnow()` defaults with a timezone-aware UTC clock normalized for MySQL DateTime columns.
+- Added GitHub Actions CI with a MySQL service, backend tests and frontend production build. Workflow result still needs to be observed after GitHub runs it.
 
 ## Verification status
 

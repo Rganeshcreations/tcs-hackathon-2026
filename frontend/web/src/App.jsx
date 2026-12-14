@@ -8,9 +8,10 @@ import {
   Users, X
 } from "lucide-react";
 import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
 import { api } from "./api";
+import StorefrontHome from "./StorefrontHome";
 
 const navGroups = [
   { label: "WORKSPACE", items: [
@@ -43,6 +44,7 @@ function Status({ value }) {
 }
 
 function App() {
+  const [showHome, setShowHome] = useState(true);
   const [active, setActive] = useState("Overview");
   const [summary, setSummary] = useState(null);
   const [findings, setFindings] = useState([]);
@@ -123,6 +125,9 @@ function App() {
   }), [findings, query, priority]);
 
   const title = active === "Overview" ? "Overview" : active;
+  const statusChart = ["proposed","in_progress","resolved","dismissed"].map(status => ({ name: status.replace("_"," "), value: findings.filter(item => item.status === status).length })).filter(item => item.value > 0);
+  const frictionChart = Object.entries(findings.reduce((counts,item) => { counts[item.issue] = (counts[item.issue] || 0) + 1; return counts; }, {})).map(([issue,cases]) => ({ issue, cases })).sort((a,b) => b.cases-a.cases).slice(0,6);
+  if (showHome) return <StorefrontHome onEnter={() => setShowHome(false)} />;
   const isOverview = active === "Overview";
   const isQueue = active === "Friction queue";
   const today = new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date());
@@ -145,10 +150,10 @@ function App() {
     <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
       <div className="brand">
         <div className="brand-mark"><ShoppingBag size={19}/></div>
-        <div><strong>TATA STORES</strong><span>COMMERCE OPERATIONS</span></div>
+        <div><strong>TATA AURA</strong><span>RETAIL EXPERIENCE</span></div>
         <button className="mobile-close icon-button" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button>
       </div>
-      <button className="store-switch"><span className="store-avatar">T</span><span className="store-copy"><strong>TATA Stores</strong><small>Operations workspace</small></span><ChevronDown size={15}/></button>
+      <button className="store-switch"><span className="store-avatar">T</span><span className="store-copy"><strong>TATA Aura</strong><small>Operations workspace</small></span><ChevronDown size={15}/></button>
       <nav>
         {navGroups.map(group => <div className="nav-group" key={group.label}>
           <div className="nav-label">{group.label}</div>
@@ -165,13 +170,13 @@ function App() {
 
     <main className="main-area">
       <header className="topbar">
-        <div className="topbar-left"><button className="mobile-menu icon-button" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumb">TATA Stores <ChevronRight size={14}/> <strong>{title}</strong></div></div>
+        <div className="topbar-left"><button className="mobile-menu icon-button" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div className="breadcrumb"><button className="breadcrumb-home" onClick={() => setShowHome(true)}>TATA AURA</button> <ChevronRight size={14}/> <strong>{title}</strong></div></div>
         <div className="topbar-actions"><div className={`system-status ${error ? "service-error" : ""}`}><span/> {error ? "Service attention required" : loading ? "Connecting to services" : "Operations service connected"}</div><button className="icon-button notification" aria-label="Refresh data" onClick={loadData}><RefreshCw size={17}/></button><div className="topbar-date"><span>Today</span><strong>{today}</strong></div></div>
       </header>
 
       <div className="page-content">
         <div className="page-heading">
-          <div><div className="eyebrow">TATA STORES · COMMERCE OPERATIONS</div><h1>{title}</h1><p>{isOverview ? "Monitor store performance and stay ahead of customer issues." : isQueue ? "Review, prioritize and manage customer journey issues." : `Review ${active.toLowerCase()} records from the connected operations database.`}</p></div>
+          <div><div className="eyebrow">TATA AURA · COMMERCE INTELLIGENCE</div><h1>{title}</h1><p>{isOverview ? "Monitor store performance and stay ahead of customer issues." : isQueue ? "Review, prioritize and manage customer journey issues." : `Review ${active.toLowerCase()} records from the connected operations database.`}</p></div>
           <div className="heading-actions">
             <button className="button button-secondary" onClick={exportFindings}><Download size={15}/> Export cases</button>
             <button className="button button-secondary" onClick={() => fileRef.current?.click()} disabled={working}><Upload size={15}/> Import CSV</button>
@@ -197,6 +202,10 @@ function App() {
             {!summary?.data_available && <div className="empty-state"><strong>No event data yet</strong><p>Load the labelled sample dataset or import your event CSV to populate this workspace.</p><button className="button button-primary" onClick={runSample} disabled={working}>Load sample dataset</button></div>}
             <div className="chart-foot"><span><strong>{(summary?.events ?? 0).toLocaleString("en-IN")}</strong> stored events</span><span><strong>{(summary?.customers ?? 0).toLocaleString("en-IN")}</strong> pseudonymous customers</span><span className="chart-foot-note">Counts from MySQL</span></div>
           </section>
+          <div className="aura-chart-grid">
+            <section className="panel chart-panel"><div className="panel-heading"><div><h2>Case status distribution</h2><p>Current recovery workflow</p></div></div>{statusChart.length ? <div className="dashboard-chart chart-medium"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusChart} dataKey="value" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={4}>{statusChart.map((item,index)=><Cell key={item.name} fill={["#bd8c55","#7188a8","#4c9b7b","#c6c4c0"][index % 4]} />)}</Pie><Tooltip/><Legend verticalAlign="bottom" height={28}/></PieChart></ResponsiveContainer></div> : <div className="chart-empty">No case data available yet.</div>}</section>
+            <section className="panel chart-panel"><div className="panel-heading"><div><h2>Top friction categories</h2><p>Most frequent detected issues</p></div></div>{frictionChart.length ? <div className="dashboard-chart chart-medium"><ResponsiveContainer width="100%" height="100%"><BarChart data={frictionChart} layout="vertical" margin={{top:4,right:12,left:5,bottom:0}}><CartesianGrid strokeDasharray="3 5" horizontal={false}/><XAxis type="number" allowDecimals={false}/><YAxis type="category" dataKey="issue" width={125} tick={{fontSize:9}}/><Tooltip/><Bar dataKey="cases" name="Cases" fill="#8c714e" radius={[0,5,5,0]}/></BarChart></ResponsiveContainer></div> : <div className="chart-empty">No friction findings available yet.</div>}</section>
+          </div>
           <div className="lower-grid">
             <section className="panel issue-panel"><div className="panel-heading"><div><h2>Issues needing attention</h2><p>Latest persisted customer journey findings</p></div><button className="text-button" onClick={() => setActive("Friction queue")}>View queue <ArrowRight size={14}/></button></div><div className="issue-list">{findings.filter(f => !["resolved","dismissed"].includes(f.status)).slice(0,5).map(item => <div className="issue-row" key={item.id}><div className={`issue-symbol ${item.priority.toLowerCase()}`}><AlertCircle size={16}/></div><div className="issue-main"><strong>{item.issue}</strong><span>{item.customer_id} · {item.case_id}</span></div><Status value={item.status}/></div>)}</div>{findings.length === 0 && <div className="empty-state">No issues recorded. Import journey events to begin.</div>}</section>
             <section className="panel journey-panel"><div className="panel-heading"><div><h2>Case resolution</h2><p>Current workflow status</p></div></div><div className="funnel-list">{[{label:"Open / proposed",value:findings.filter(f=>f.status==="proposed").length},{label:"In progress",value:findings.filter(f=>f.status==="in_progress").length},{label:"Resolved",value:findings.filter(f=>f.status==="resolved").length}].map(row=><div className="funnel-item" key={row.label}><div className="funnel-meta"><span>{row.label}</span><strong>{row.value}</strong></div><div className="funnel-track"><div className="blue" style={{width:`${findings.length ? row.value/findings.length*100 : 0}%`}}/></div></div>)}</div><div className="conversion-foot"><span>All stored findings</span><strong>{findings.length}</strong></div></section>
@@ -208,7 +217,7 @@ function App() {
         : active === "Customer journeys" ? <section className="panel journey-panel"><div className="panel-heading"><div><h2>Journey stage summary</h2><p>Distinct sessions at each recorded stage</p></div><span className="live-data-tag">MYSQL</span></div><div className="funnel-list">{journeyChart.map(row=><div className="funnel-item" key={row.stage}><div className="funnel-meta"><span>{row.stage}</span><strong>{row.sessions.toLocaleString("en-IN")}</strong></div><div className="funnel-track"><div className="blue" style={{width:`${summary?.journey?.[0]?.sessions ? row.sessions/summary.journey[0].sessions*100 : 0}%`}}/></div></div>)}</div></section>
         : <section className="panel placeholder-panel"><div className="placeholder-icon"><Box size={25}/></div><h2>{active}</h2><p>This section is reserved for the next product delivery stage. Live customer, order, payment and friction data are already available through the connected API.</p><div className="placeholder-note"><ShieldCheck size={16}/> No unsupported or fabricated records are displayed.</div><button className="button button-secondary" onClick={() => setActive("Overview")}><ChevronLeft size={15}/> Back to overview</button></section>}
 
-        <footer className="page-footer"><span>© 2026 TATA Stores</span><span><span className="footer-dot"/> {error ? "API connection needs attention" : "Connected operations workspace"} · Data sourced from MySQL</span><span>Privacy <i/> Terms <i/> <CircleHelp size={13}/> Help</span></footer>
+        <footer className="page-footer"><span>© 2026 TATA AURA · Hackathon concept</span><span><span className="footer-dot"/> {error ? "API connection needs attention" : "Connected operations workspace"} · Data sourced from MySQL</span><span>Privacy <i/> Terms <i/> <CircleHelp size={13}/> Help</span></footer>
       </div>
     </main>
   </div>;

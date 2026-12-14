@@ -1,71 +1,77 @@
-# TCS Hackathon 2026 — Customer Journey Friction Assistant
+# Northstar Commerce — Customer Operations Portal
 
-A Python MVP for **Problem Statement 4: AI-Powered Customer Journey Friction Detection and Recovery Assistant** (Retail / E-commerce).
+A commerce operations workspace for **TCS Hackathon 2026, Problem Statement 4**. The product is designed as a conventional retail operations website: store performance, customer journeys, issue management, orders, payments and reporting. Customer-journey analysis is a capability inside the product, not the product's visual identity.
 
-The app analyzes timestamped customer journey events, detects observable payment-failure and cart-abandonment signals, displays supporting evidence, and suggests practical recovery actions.
+## Product architecture
 
-## Current implementation
+- **Frontend:** React + Vite web application in `frontend/web/`.
+- **Backend:** FastAPI in `backend/`.
+- **Business logic:** Python event pipeline, friction rules and recovery mapping in `src/`.
+- **Database:** MySQL through SQLAlchemy.
+- **Legacy prototype:** Streamlit entry point in `app.py`; the new React portal is the intended primary UI.
 
-- CSV event loading and validation.
-- Session-level journey stage summary.
-- Evidence-backed rule detection for payment failure and cart abandonment.
-- Recovery recommendations mapped to detected friction.
-- Streamlit dashboard with KPIs, charts, findings, and data-quality report.
-- Synthetic sample dataset and pytest tests.
+## Implementation roadmap
 
-**Important:** The included sample data is synthetic. Rules are transparent heuristics, not trained ML predictions. A cart-add session without a purchase event is only an observed session-level abandonment signal; it does not establish the reason or rule out a later purchase.
+The work is divided into three controlled parts. See [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
 
-## Quick start
+1. **Part 1 — Product website foundation:** responsive commerce operations UI, navigation, overview, issue queue and interaction shell.
+2. **Part 2 — Backend and database integration:** connect the React UI to FastAPI and MySQL; implement real customer, order, payment, journey and issue data flows.
+3. **Part 3 — Production readiness:** access control, validation, auditability, error handling, automated tests, deployment configuration and final demo verification.
 
-Python 3.10+ is recommended.
+## Part 1 — run the web frontend
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+Requirements: Node.js 20+ and npm.
 
-python -m pip install -r requirements.txt
-streamlit run app.py
+```powershell
+cd frontend/web
+npm install
+npm run dev
 ```
 
-The dashboard opens with `data/sample_events.csv`. Use the sidebar to upload another CSV.
+Open http://127.0.0.1:5173.
 
-## MySQL setup
+**Part 1 data notice:** the overview metrics, chart and case records are illustrative browser-side demo data. The resolve interaction only updates local React state. It does not write to MySQL.
 
-1. Start MySQL 8 on `localhost:3306`.
-2. Copy `.env.example` to `.env`.
-3. Set the local MySQL credentials in `.env`. Never commit `.env`.
-4. Initialize only missing database objects:
+## Backend and MySQL
 
-```bash
+Python 3.10+ is recommended. Create and activate a virtual environment, then install dependencies from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and configure your local MySQL connection. Never commit `.env` or share database credentials.
+
+Initialize missing database objects:
+
+```powershell
 python -m backend.init_db
 ```
 
-The initializer creates `customer_journey_db` and the missing tables but does not drop or overwrite existing records.
+Start the API:
 
-## Run the application
-
-Start the FastAPI backend:
-
-```bash
+```powershell
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, start the Streamlit frontend:
+API health: http://127.0.0.1:8000/health  
+Interactive API docs: http://127.0.0.1:8000/docs
 
-```bash
+The React frontend is not yet connected to the API; that is Part 2.
+
+## Existing Streamlit prototype
+
+The original Python dashboard remains available while the React portal is developed:
+
+```powershell
 streamlit run app.py
 ```
 
-The frontend uses the backend API for sample and uploaded data. If MySQL or the backend is unavailable, it displays an error and uses local CSV analysis only as a clearly labelled fallback.
+## Data contract
 
-## CSV contract
-
-Required columns:
+Required event columns:
 - `event_id`
-- `customer_id` (use pseudonymous identifiers)
+- `customer_id` (pseudonymous identifiers only)
 - `session_id`
 - `event_time` (parseable timestamp)
 - `event_type`
@@ -76,27 +82,24 @@ Optional columns:
 - `order_status`
 - `feedback_text`
 
-Recognized event names include `product_view`, `add_to_cart`, `checkout_started`, `payment_failed`, and `purchase`. Payment failure can also be indicated by `payment_status=failed`.
-
 ## Tests
 
-```bash
+```powershell
 python -m pytest -q
 ```
 
-## Project documents
+For frontend production compilation:
 
-- [Project context](PROJECT_CONTEXT.md)
-- [Hackathon plan](HACKATHON_PLAN.md)
-- [Team tasks](TEAM_TASKS.md)
-- [Codex workflow](CODEX_WORKFLOW.md)
-- [Progress tracker](PROGRESS.md)
+```powershell
+cd frontend/web
+npm run build
+```
 
-## Collaboration
+## Collaboration and safety
 
-- Project owner: scope, requirements, approval, and final submission.
-- ChatGPT: architecture, scoped tasks, and review of repository evidence.
-- Copilot: local implementation assistance and test execution in VS Code.
+- Project owner: requirements, scope and final approval.
+- ChatGPT: architecture, scoped implementation and evidence-based review.
+- Copilot: local VS Code implementation and test execution.
 - GitHub: shared source of truth and asynchronous handoff.
 
-Do not commit or push without the project owner's approval. Confirm organizer-specific restrictions and submission requirements before final submission.
+Do not expose the unauthenticated API publicly. Add authentication and authorization before production use. Never commit secrets or real customer personal data.

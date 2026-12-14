@@ -1,4 +1,4 @@
-# Implementation Roadmap — TATA Stores
+# Implementation Roadmap — TATA Aura
 
 The application is delivered in three parts with clear boundaries and acceptance criteria. React is the user interface; FastAPI owns application APIs; MySQL owns persistence.
 
@@ -58,7 +58,7 @@ Scope:
 - Structured logs, readiness checks, deployment configuration and backup guidance.
 - Accessibility, responsive QA, performance checks and final demo rehearsal.
 
-**Status:** Not started.
+**Status:** Partially implemented. Current branch adds CI, lifespan startup and UTC timestamp defaults. Authentication/roles, audit history, migrations, deployment and full browser-level verification are still open.
 
 ## Engineering rules
 

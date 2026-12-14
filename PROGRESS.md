@@ -1,89 +1,68 @@
 # Project Progress
 
-## Overall status
+## Current milestone
 
-**Phase:** Full MVP, FastAPI backend, MySQL integration, and verification completed.
-**Challenge:** Problem Statement 4 — AI-Powered Customer Journey Friction Detection and Recovery Assistant.  
-**Domain:** Retail / E-commerce.  
-**Hackathon duration:** 3 hours; 3 Python-comfortable members; internet available.
+**Part 1 — Commerce operations website foundation: implemented on branch `part-1/operations-web-ui`.**
 
-## Implemented application
+The implementation is intentionally a standard commerce operations portal, not an AI-branded demo. The new React interface is separate from the Python backend.
 
-- `app.py`: Streamlit entry point.
-- `frontend/app.py`: dashboard with KPI cards, source selection, journey-stage chart, friction overview, findings/evidence, and data-quality report.
-- `backend/main.py`: FastAPI application and analysis/health endpoints.
-- `backend/config.py`: local environment configuration through `python-dotenv`.
-- `backend/database.py`: SQLAlchemy MySQL engine and database/session management.
-- `backend/models.py`: customer, session, event, friction, and recovery database models.
-- `backend/services.py`: CSV analysis and safe MySQL persistence.
-- `backend/init_db.py`: non-destructive database/table initialization script.
-- `src/data_pipeline.py`: required-column validation, timestamp normalization, invalid-row reporting, and journey-stage summary.
-- `src/friction_engine.py`: payment-failure, cart-abandonment, delivery-delay, and negative-feedback rules.
-- `src/recovery.py`: deterministic recovery suggestions mapped to friction types.
-- `data/sample_events.csv`: clearly synthetic demo events.
-- `tests/test_pipeline.py`, `tests/test_frictions.py`, `tests/test_database.py`, `tests/test_api.py`: focused pipeline, rule, database, CRUD, and API tests.
-- `requirements.txt`: runtime, database, API, frontend, and test dependencies.
-- `.gitignore`: excludes `.env`, Python environments, caches, and generated files.
+## Three-part delivery plan
 
-## Verified MVP behavior
+| Part | Scope | Status |
+|---|---|---|
+| 1. Product website foundation | Responsive React shell, store navigation, overview dashboard, journey funnel, issue queue, basic interactions and page structure | Implemented; local npm build/browser test pending |
+| 2. Live application integration | React ↔ FastAPI APIs, MySQL-backed customers/sessions/events/findings, real filters, case details and persistent actions | Not started |
+| 3. Production readiness | Authentication/roles, security hardening, audit history, robust validation, automated frontend/API/database tests, deployment and demo rehearsal | Not started |
 
-1. Loads the included synthetic CSV and accepts CSV uploads.
-2. Validates required event fields and timestamps; reports rejected rows.
-3. Summarizes distinct sessions reaching product, cart, checkout, and purchase stages.
-4. Detects explicit payment-failure signals and counts affected sessions rather than duplicate findings.
-5. Detects cart-add sessions without a recorded purchase-completion event.
-6. Detects delivery-delay/status uncertainty and negative feedback/support concerns.
-7. Displays supporting evidence, limitations, and a suggested recovery action.
-8. Uses FastAPI for sample/upload analysis and MySQL persistence.
-9. Uses Streamlit for the dashboard and provides a clearly labelled local fallback if the backend/database is unavailable.
+## Part 1 deliverables
 
-## MySQL verification
+- `frontend/web/package.json`: React/Vite scripts and dependencies.
+- `frontend/web/index.html`: browser entry and product metadata.
+- `frontend/web/vite.config.js`: local Vite development server on port 5173.
+- `frontend/web/src/main.jsx`: React application entry.
+- `frontend/web/src/App.jsx`: navigation, commerce overview, performance metrics, journey progression, issue queue, search, priority filter and local resolve interaction.
+- `frontend/web/src/styles.css`: responsive desktop/tablet/mobile design system and page styling.
+- `frontend/web/README.md`: frontend run instructions and data boundary.
 
-- MySQL 80 service: Running.
-- Server: `localhost:3306`.
-- Database: `customer_journey_db`.
-- SQLAlchemy and PyMySQL connection: Successful.
-- Safe initialization: Successful.
-- `.env`: Present locally and excluded by Git.
-- Tables verified:
-  - `customers`
-  - `sessions`
-  - `journey_events`
-  - `friction_findings`
-  - `recovery_recommendations`
-- Existing database/table records were not dropped or deleted.
-- Safe UUID-based customer insert/read/update/delete test: Passed.
+## Part 1 UI behavior
 
-## Verification results
+- Conventional store operations identity and navigation.
+- Overview with store performance cards, traffic/order trend chart, journey progression and issues needing attention.
+- Friction queue with text search and priority filter.
+- Local case status interaction for UI demonstration.
+- Responsive navigation for smaller screens.
+- Placeholder routes for customer directory, orders and delivery, payments, reports and settings.
+- Visible labels disclose that figures are illustrative demo data.
 
-- `python -m compileall -q app.py backend frontend src tests`: Passed.
-- `python -m pytest -v`: 11 tests passed.
-- FastAPI `/health`: `ok, connected`.
-- Sample analysis endpoint: 17 rows accepted and findings returned.
-- CSV upload endpoint: 17 rows accepted and findings returned.
-- Streamlit health endpoint: HTTP 200.
-- Backend and frontend servers were stopped after verification.
+## Data boundary and limitations
 
-## Known warnings
+All React screen data is static illustrative data in Part 1. The interface does not yet call FastAPI or query MySQL. The local resolve action does not persist. No real store/customer activity or production metrics are represented. Part 2 must replace these placeholders with API responses and database-backed workflows.
 
-- FastAPI startup currently uses the deprecated `on_event("startup")` form.
-- SQLAlchemy model defaults use `datetime.utcnow()` and trigger deprecation warnings.
-- Automated visual interaction with Streamlit was not performed.
-- External organizer restrictions and judging requirements remain to be confirmed.
+## Existing backend and analysis implementation
 
-## Important limitations
+The repository already contains:
+- FastAPI application and endpoints in `backend/main.py`.
+- MySQL/SQLAlchemy setup in `backend/database.py`, `backend/config.py`, and `backend/models.py`.
+- Persistence and analysis services in `backend/services.py`.
+- Event validation and aggregation in `src/data_pipeline.py`.
+- Transparent evidence-based friction rules in `src/friction_engine.py`.
+- Recovery action mapping in `src/recovery.py`.
+- Existing tests in `tests/`.
 
-- Detection is rule-based; no trained ML model is claimed.
-- Cart abandonment is a session-level signal only. It does not prove why a customer left or rule out a later purchase.
-- The sample data is synthetic and must be labelled as such in demonstrations.
-- Delivery and feedback detections depend on the event names, order status, or feedback text available in the supplied dataset.
-- Payment, delivery, and feedback signals do not establish causal reasons.
-- Organizer restrictions, rubric, deployment, and submission requirements remain to be confirmed.
+The existing Streamlit UI remains as a legacy prototype until the React portal is integrated and verified.
+
+## Verification status
+
+- GitHub branch created from commit `59fcc994a79d536f7c5873f64edfceb7dcc115d0`.
+- Part 1 source files written to that branch.
+- Repository content and branch writes verified through GitHub.
+- **Not yet verified:** `npm install`, `npm run build`, actual browser rendering, responsive behavior in a browser, or React-to-API integration.
+- The earlier Python/MySQL verification claims remain as previously recorded in the repository; they have not been rerun during this Part 1 frontend change.
 
 ## Next actions
 
-1. Replace FastAPI startup events and timezone helpers to remove deprecation warnings.
-2. Add a real Streamlit browser interaction test.
-3. Add authorization before exposing customer update/delete APIs publicly.
-4. Confirm actual team member names and organizer-specific rules.
-5. Run the application with the local `.env` and rehearse the demo.
+1. Pull branch `part-1/operations-web-ui` into the local VS Code workspace.
+2. Run `npm install` and `npm run build` inside `frontend/web`; fix any compiler errors.
+3. Run the UI at port 5173 and inspect desktop/mobile layouts.
+4. After Part 1 acceptance, begin Part 2 API integration.
+5. Do not expose the current unauthenticated customer update/delete endpoints publicly; add access control in Part 3 before production deployment.

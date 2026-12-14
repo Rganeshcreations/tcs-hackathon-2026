@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from io import BytesIO
 
 import pandas as pd
@@ -16,7 +17,14 @@ from backend.models import (
 )
 from backend.services import SAMPLE_PATH, analyze_source, persist_analysis
 
-app = FastAPI(title="TATA Stores Operations API", version="2.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    import backend.models  # noqa: F401
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="TATA Aura Operations API", version="2.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
@@ -32,15 +40,9 @@ class CaseStatusUpdate(BaseModel):
     status: str = Field(min_length=1, max_length=32)
 
 
-@app.on_event("startup")
-def startup() -> None:
-    import backend.models  # noqa: F401
-    Base.metadata.create_all(engine)
-
-
 @app.get("/")
 def root() -> dict:
-    return {"service": "TATA Stores Operations API", "docs": "/docs", "health": "/health"}
+    return {"service": "TATA Aura Operations API", "docs": "/docs", "health": "/health"}
 
 
 @app.get("/health")

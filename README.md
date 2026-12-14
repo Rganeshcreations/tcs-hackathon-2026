@@ -1,26 +1,43 @@
-# Northstar Commerce — Customer Operations Portal
+# TATA Stores — Commerce Operations Portal
 
-A commerce operations workspace for **TCS Hackathon 2026, Problem Statement 4**. The product is designed as a conventional retail operations website: store performance, customer journeys, issue management, orders, payments and reporting. Customer-journey analysis is a capability inside the product, not the product's visual identity.
+A conventional retail operations workspace for **TCS Hackathon 2026, Problem Statement 4**. The product provides store operations visibility, customer journey monitoring, friction case management, customer records and operational event views. Customer-journey analysis is an internal capability, not the product's visual identity.
 
-## Product architecture
+## Architecture
 
-- **Frontend:** React + Vite web application in `frontend/web/`.
+- **Frontend:** React + Vite in `frontend/web/`.
 - **Backend:** FastAPI in `backend/`.
-- **Business logic:** Python event pipeline, friction rules and recovery mapping in `src/`.
+- **Business logic:** Python event validation, journey aggregation and transparent friction rules in `src/`.
 - **Database:** MySQL through SQLAlchemy.
-- **Legacy prototype:** Streamlit entry point in `app.py`; the new React portal is the intended primary UI.
+- **Legacy prototype:** Streamlit entry point in `app.py`; the React portal is the primary UI.
 
-## Implementation roadmap
+## Three delivery parts
 
-The work is divided into three controlled parts. See [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
+1. **Part 1 — Product website foundation:** responsive TATA Stores operations UI, navigation, overview and friction queue. Implemented and locally build-verified by the project owner.
+2. **Part 2 — Live backend and database integration:** API-backed dashboard, customer directory, order/payment event views, CSV import, persisted findings and recovery status updates. Implemented in the current branch; local end-to-end verification is pending.
+3. **Part 3 — Production readiness:** authentication/roles, auditability, security hardening, comprehensive tests, deployment and final demo verification. Pending.
 
-1. **Part 1 — Product website foundation:** responsive commerce operations UI, navigation, overview, issue queue and interaction shell.
-2. **Part 2 — Backend and database integration:** connect the React UI to FastAPI and MySQL; implement real customer, order, payment, journey and issue data flows.
-3. **Part 3 — Production readiness:** access control, validation, auditability, error handling, automated tests, deployment configuration and final demo verification.
+See [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
 
-## Part 1 — run the web frontend
+## Run the application
 
-Requirements: Node.js 20+ and npm.
+### 1. Backend and MySQL
+
+Use Python 3.10+ and configure the local database in `.env` (copy from `.env.example`). Keep secrets out of source control.
+
+Install dependencies from repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m backend.init_db
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+API health: http://127.0.0.1:8000/health  
+Interactive API docs: http://127.0.0.1:8000/docs
+
+### 2. Frontend
+
+In a second terminal:
 
 ```powershell
 cd frontend/web
@@ -30,76 +47,36 @@ npm run dev
 
 Open http://127.0.0.1:5173.
 
-**Part 1 data notice:** the overview metrics, chart and case records are illustrative browser-side demo data. The resolve interaction only updates local React state. It does not write to MySQL.
+The frontend uses `VITE_API_BASE_URL` from `frontend/web/.env.local` when supplied; otherwise it uses the local API at port 8000. The browser frontend never connects directly to MySQL.
 
-## Backend and MySQL
+## Part 2 workflows
 
-Python 3.10+ is recommended. Create and activate a virtual environment, then install dependencies from the repository root:
+- Dashboard counts and journey progression are read from persisted MySQL records.
+- Use **Load sample data** to import the clearly labelled synthetic sample into the database.
+- Use **Import CSV** to validate, analyze and persist event data. Required columns: `event_id`, `customer_id`, `session_id`, `event_time`, `event_type`. Optional columns: `product_id`, `payment_status`, `order_status`, `feedback_text`.
+- Friction cases are loaded from the database and can be searched/filtered.
+- Case workflow status changes are persisted through the API.
+- Customer, purchase-event and payment-event views are database-backed.
+- Case list can be exported as CSV.
 
-```powershell
-python -m pip install -r requirements.txt
-```
+## Tests and builds
 
-Copy `.env.example` to `.env` and configure your local MySQL connection. Never commit `.env` or share database credentials.
-
-Initialize missing database objects:
-
-```powershell
-python -m backend.init_db
-```
-
-Start the API:
-
-```powershell
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-API health: http://127.0.0.1:8000/health  
-Interactive API docs: http://127.0.0.1:8000/docs
-
-The React frontend is not yet connected to the API; that is Part 2.
-
-## Existing Streamlit prototype
-
-The original Python dashboard remains available while the React portal is developed:
-
-```powershell
-streamlit run app.py
-```
-
-## Data contract
-
-Required event columns:
-- `event_id`
-- `customer_id` (pseudonymous identifiers only)
-- `session_id`
-- `event_time` (parseable timestamp)
-- `event_type`
-
-Optional columns:
-- `product_id`
-- `payment_status`
-- `order_status`
-- `feedback_text`
-
-## Tests
+From repository root:
 
 ```powershell
 python -m pytest -q
 ```
 
-For frontend production compilation:
+From `frontend/web`:
 
 ```powershell
-cd frontend/web
 npm run build
 ```
 
-## Collaboration and safety
+## Important limitations
 
-- Project owner: requirements, scope and final approval.
-- ChatGPT: architecture, scoped implementation and evidence-based review.
-- Copilot: local VS Code implementation and test execution.
-- GitHub: shared source of truth and asynchronous handoff.
-
-Do not expose the unauthenticated API publicly. Add authentication and authorization before production use. Never commit secrets or real customer personal data.
+- The current API is a local hackathon development service. It has no authentication or role-based authorization. Do not expose it publicly or use real sensitive customer data until Part 3.
+- Customer IDs must be pseudonymous. Do not upload payment card data, credentials, or direct personal identifiers.
+- Detection is rule-based and evidence-led; it is not a trained predictive model and does not prove why a customer abandoned a journey.
+- Order and payment pages show event records inferred from the supplied event stream; they are not a full order-management or payment gateway integration.
+- Dashboard figures are computed from records in MySQL; when the database is empty, the UI asks you to load sample data or import a CSV.

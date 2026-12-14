@@ -1,0 +1,18 @@
+event_id,customer_id,session_id,event_time,event_type,product_id,payment_status,order_status,feedback_text
+E001,CUST-101,S001,2026-12-01T09:00:00Z,product_view,P100,,, 
+E002,CUST-101,S001,2026-12-01T09:02:00Z,add_to_cart,P100,,, 
+E003,CUST-101,S001,2026-12-01T09:04:00Z,payment_failed,P100,failed,,Payment did not go through
+E004,CUST-102,S002,2026-12-01T10:00:00Z,product_view,P200,,, 
+E005,CUST-102,S002,2026-12-01T10:03:00Z,add_to_cart,P200,,, 
+E006,CUST-102,S002,2026-12-01T10:05:00Z,checkout_started,P200,,, 
+E007,CUST-103,S003,2026-12-01T11:00:00Z,product_view,P300,,, 
+E008,CUST-103,S003,2026-12-01T11:02:00Z,add_to_cart,P300,,, 
+E009,CUST-103,S003,2026-12-01T11:06:00Z,purchase,P300,,completed,
+E010,CUST-104,S004,2026-12-01T12:00:00Z,product_view,P400,,, 
+E011,CUST-104,S004,2026-12-01T12:04:00Z,add_to_cart,P400,,, 
+E012,CUST-104,S004,2026-12-01T12:05:00Z,payment_failed,P400,failed,,Card authorization declined
+E013,CUST-105,S005,2026-12-01T13:00:00Z,product_view,P500,,, 
+E014,CUST-105,S005,2026-12-01T13:03:00Z,add_to_cart,P500,,, 
+E015,CUST-105,S005,2026-12-01T13:05:00Z,purchase,P500,,completed,
+E016,CUST-106,S006,2026-12-01T14:00:00Z,product_view,P600,,, 
+E017,CUST-106,S006,2026-12-01T14:02:00Z,add_to_cart,P600,,, 

@@ -1,10 +1,10 @@
-# TATA Stores — Commerce Operations Portal
+# TATA Aura — Retail Experience & Operations Intelligence
 
-A conventional retail operations workspace for **TCS Hackathon 2026, Problem Statement 4**. The product provides store operations visibility, customer journey monitoring, friction case management, customer records and operational event views. Customer-journey analysis is an internal capability, not the product's visual identity.
+A retail experience concept and operations intelligence workspace for **TCS Hackathon 2026, Problem Statement 4**. The TATA Aura concept homepage uses CSS 3D transforms, floating product cards, orbiting elements and reduced-motion support. The operations workspace provides customer journey monitoring, evidence-led friction case management and database-backed event views. This is a hackathon concept identity, not an official TATA Group product.
 
 ## Architecture
 
-- **Frontend:** React + Vite in `frontend/web/`.
+- **Frontend:** React + Vite in `frontend/web/`, with an animated TATA Aura landing experience and live operations dashboard charts.
 - **Backend:** FastAPI in `backend/`.
 - **Business logic:** Python event validation, journey aggregation and transparent friction rules in `src/`.
 - **Database:** MySQL through SQLAlchemy.
@@ -48,6 +48,10 @@ npm run dev
 Open http://127.0.0.1:5173.
 
 The frontend uses `VITE_API_BASE_URL` from `frontend/web/.env.local` when supplied; otherwise it uses the local API at port 8000. The browser frontend never connects directly to MySQL.
+
+## Dashboard visualizations
+
+The overview renders three charts from persisted MySQL-backed API responses: journey-stage progression (area chart), case workflow distribution (donut chart), and most frequent friction categories (horizontal bar chart). Empty states are shown when no corresponding records exist; chart values are not fabricated.
 
 ## Part 2 workflows
 
